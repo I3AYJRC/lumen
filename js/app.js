@@ -18,7 +18,7 @@ const I18N = {
   "nav.ethos": ["理念", "Ethos"],
   "nav.contact": ["联系", "Contact"],
 
-  "hero.tag": ["实时生成光场", "REAL-TIME LIGHT FIELD"],
+  "hero.tag": ["实时生成光场", "GENERATIVE LIGHT"],
   "hero.eyebrow": ["流明工作室 · 第 001 号实验", "LUMEN STUDIO · EXPERIMENT 001"],
   "hero.title": ["让光，<br>成为语言。", "Let light<br>become language."],
   "hero.lede": [
@@ -66,7 +66,7 @@ const I18N = {
   "footer.note": ["由 WebGL 在浏览器中实时生成", "REAL-TIME WEBGL, IN YOUR BROWSER"],
 };
 
-let lang = localStorage.getItem("lumen-lang") || "zh";
+let lang = params.get("lang") || localStorage.getItem("lumen-lang") || "zh";
 
 function applyLang(next) {
   lang = next === "en" ? "en" : "zh";

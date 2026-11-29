@@ -264,6 +264,15 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .hero__tag--dim { color: rgba(233, 238, 246, 0.22); }
 
 .hero__content { padding-bottom: 6vh; }
+
+/* Latin runs longer than Chinese: give the English headline its own scale */
+html[lang="en"] .hero__title {
+  font-size: clamp(40px, 5.3vw, 86px);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+html[lang="en"] .contact__title { letter-spacing: -0.015em; }
+html[lang="en"] .statement { letter-spacing: -0.005em; }
 .eyebrow {
   font-family: var(--mono);
   font-size: 9.5px;
