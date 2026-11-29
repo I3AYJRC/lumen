@@ -121,6 +121,12 @@ if (params.has("nobokeh")) flow.layers.bokeh = false;
 if (params.has("noband")) flow.layers.band = false;
 if (params.has("noparticles")) flow.layers.particles = false;
 if (params.has("dbg")) flow.debugView = parseFloat(params.get("dbg"));
+if (params.has("px")) {
+  flow.testPointer = {
+    x: parseFloat(params.get("px")),
+    y: parseFloat(params.get("py") || "0.5"),
+  };
+}
 
 if (params.has("sections")) {
   document.documentElement.classList.add("no-flow");

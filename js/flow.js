@@ -17,6 +17,9 @@ uniform float uDpr;
 uniform float uAspect;
 uniform vec2 uMouse;
 
+// pointer force field: xy = screen uv, z = strength
+uniform vec3 uTrail[6];
+
 out vec3 vColor;
 out float vAlpha;
 out vec2 vDir;
@@ -46,6 +49,25 @@ void main() {
   vec2 uv;
   uv.x = cx + (lane + curl.x) * xs + uMouse.x * (0.010 + 0.020 * s);
   uv.y = cy + curl.y + uMouse.y * 0.010;
+
+  // --- pointer force field --------------------------------------------
+  // The cursor is a repulsor: it pushes particles out of a ball around
+  // itself, leaving a dark void with a compressed, swirling rim.
+  vec2 ca = (uv - 0.5) * vec2(uAspect, 1.0);
+  for (int i = 0; i < 6; i++) {
+    vec3 tr = uTrail[i];
+    if (tr.z < 0.004) continue;
+    vec2 tc = (tr.xy - 0.5) * vec2(uAspect, 1.0);
+    vec2 dm = ca - tc;
+    float d = length(dm) + 1e-4;
+    float R = 0.105 * (0.82 + 0.36 * tr.z) * (0.78 + 0.48 * aRand.z);
+    float infl = 1.0 - smoothstep(0.0, R, d);
+    infl = pow(infl, 1.4);
+    vec2 dir = dm / d;
+    vec2 tang = vec2(-dir.y, dir.x);
+    ca += (dir * 0.86 + tang * 0.30) * infl * R * tr.z;
+  }
+  uv = ca / vec2(uAspect, 1.0) + 0.5;
 
   // --- depth ----------------------------------------------------------
   float z = 0.70 + 0.80 * aRand.y;
@@ -378,6 +400,10 @@ export class FlowField {
     this.fpsSmooth = 60;
     this.quality = 1;
     this.mouse = { x: 0, y: 0, tx: 0, ty: 0 };
+    this.pointer = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5, active: false };
+    this.trail = [];
+    this.trailBuf = new Float32Array(18);
+    this.testPointer = null;
     this.raf = 0;
     this.w = 0;
     this.h = 0;
@@ -516,8 +542,21 @@ export class FlowField {
     this._onMove = (e) => {
       this.mouse.tx = (e.clientX / window.innerWidth) * 2 - 1;
       this.mouse.ty = (e.clientY / window.innerHeight) * 2 - 1;
+
+      const x = e.clientX / window.innerWidth;
+      const y = e.clientY / window.innerHeight;
+      this.pointer.tx = x;
+      this.pointer.ty = y;
+      this.pointer.active = true;
+      this.pushTrail(x, y);
     };
     window.addEventListener("pointermove", this._onMove, { passive: true });
+    window.addEventListener("pointerdown", this._onMove, { passive: true });
+    this._onLeave = () => {
+      this.pointer.active = false;
+    };
+    document.addEventListener("pointerleave", this._onLeave);
+    window.addEventListener("blur", this._onLeave);
     this._onLost = (e) => {
       e.preventDefault();
       this.stop();
@@ -561,6 +600,52 @@ export class FlowField {
     const gl = this.gl;
     gl.deleteTexture(t.tex);
     gl.deleteFramebuffer(t.fb);
+  }
+
+  /* ---------------------------------------------------------------- */
+  pushTrail(x, y) {
+    const now = performance.now();
+    const last = this.trail[this.trail.length - 1];
+    if (last) {
+      const d = Math.hypot(x - last.x, y - last.y);
+      if (d < 0.004 && now - last.t < 40) return;
+    }
+    this.trail.push({ x, y, t: now });
+    if (this.trail.length > 10) this.trail.shift();
+  }
+
+  fillTrail() {
+    const buf = this.trailBuf;
+    buf.fill(0);
+    if (this.testPointer) {
+      buf[0] = this.testPointer.x;
+      buf[1] = this.testPointer.y;
+      buf[2] = 1;
+      return;
+    }
+    if (!this.pointer.active) return;
+
+    const now = performance.now();
+    const px = this.pointer.x;
+    const py = this.pointer.y;
+    buf[0] = px;
+    buf[1] = py;
+    buf[2] = 1;
+
+    let n = 1;
+    for (let i = this.trail.length - 1; i >= 0 && n < 5; i--) {
+      const s = this.trail[i];
+      const age = (now - s.t) / 1000;
+      if (age > 1.2) break;
+      const str = Math.exp(-age / 0.20) * 0.5;
+      if (str < 0.05) continue;
+      if (Math.hypot(s.x - px, s.y - py) < 0.05) continue;
+      buf[n * 3] = s.x;
+      buf[n * 3 + 1] = s.y;
+      buf[n * 3 + 2] = str;
+      n++;
+    }
+    if (this.trail.length > 10) this.trail.shift();
   }
 
   resize(force = false) {
@@ -622,6 +707,9 @@ export class FlowField {
       // smooth pointer
       this.mouse.x += (this.mouse.tx - this.mouse.x) * Math.min(1, dt * 3.2);
       this.mouse.y += (this.mouse.ty - this.mouse.y) * Math.min(1, dt * 3.2);
+      this.pointer.x += (this.pointer.tx - this.pointer.x) * Math.min(1, dt * 16);
+      this.pointer.y += (this.pointer.ty - this.pointer.y) * Math.min(1, dt * 16);
+      this.fillTrail();
 
       this.render();
       this.track(dt);
@@ -709,6 +797,8 @@ export class FlowField {
     gl.uniform1f(this.particles.u.uDpr, dpr);
     gl.uniform1f(this.particles.u.uAspect, this.aspect);
     gl.uniform2f(this.particles.u.uMouse, this.mouse.x, this.mouse.y);
+    const trailLoc = this.particles.u["uTrail[0]"] || this.particles.u.uTrail;
+    if (trailLoc) gl.uniform3fv(trailLoc, this.trailBuf);
     gl.bindVertexArray(this.particleVao);
     gl.drawArrays(gl.POINTS, 0, this.drawCount);
     }
