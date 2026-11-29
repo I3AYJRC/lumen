@@ -60,12 +60,16 @@ void main() {
     vec2 tc = (tr.xy - 0.5) * vec2(uAspect, 1.0);
     vec2 dm = ca - tc;
     float d = length(dm) + 1e-4;
-    float R = 0.105 * (0.82 + 0.36 * tr.z) * (0.78 + 0.48 * aRand.z);
+    float R = 0.105 * (0.82 + 0.36 * tr.z) * (0.72 + 0.58 * aRand.z);
     float infl = 1.0 - smoothstep(0.0, R, d);
-    infl = pow(infl, 1.4);
+    infl = pow(infl, 1.35);
     vec2 dir = dm / d;
+    // per-particle angular jitter keeps the rim from reading as a perfect circle
+    float ang = (aRand.w - 0.5) * 1.1;
+    float ca2 = cos(ang), sa2 = sin(ang);
+    dir = vec2(dir.x * ca2 - dir.y * sa2, dir.x * sa2 + dir.y * ca2);
     vec2 tang = vec2(-dir.y, dir.x);
-    ca += (dir * 0.86 + tang * 0.30) * infl * R * tr.z;
+    ca += (dir * 0.82 + tang * 0.30) * infl * R * tr.z;
   }
   uv = ca / vec2(uAspect, 1.0) + 0.5;
 
