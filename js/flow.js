@@ -51,25 +51,40 @@ void main() {
   uv.y = cy + curl.y + uMouse.y * 0.010;
 
   // --- pointer force field --------------------------------------------
-  // The cursor is a repulsor: it pushes particles out of a ball around
-  // itself, leaving a dark void with a compressed, swirling rim.
+  // The cursor behaves like a solid body in a stream: particles are
+  // deflected around it and sprayed outward, so nothing piles up into a
+  // hard ring — the cloud thins out and disperses instead.
   vec2 ca = (uv - 0.5) * vec2(uAspect, 1.0);
+  float hit = 0.0;
+  vec2 pushDir = vec2(0.0);
   for (int i = 0; i < 6; i++) {
     vec3 tr = uTrail[i];
     if (tr.z < 0.004) continue;
     vec2 tc = (tr.xy - 0.5) * vec2(uAspect, 1.0);
     vec2 dm = ca - tc;
     float d = length(dm) + 1e-4;
-    float R = 0.105 * (0.82 + 0.36 * tr.z) * (0.72 + 0.58 * aRand.z);
+    float ang0 = atan(dm.y, dm.x);
+
+    // irregular, breathing obstacle radius
+    float R = 0.125 * (0.82 + 0.32 * tr.z);
+    R *= 0.74 + 0.42 * aRand.z;
+    R *= 1.0 + 0.22 * sin(ang0 * 2.0 + aRand.w * 6.283 + uTime * 0.6);
+
     float infl = 1.0 - smoothstep(0.0, R, d);
-    infl = pow(infl, 1.35);
+    infl = pow(infl, 1.6);
+    float sHit = infl * tr.z;
+    hit = max(hit, sHit);
+
     vec2 dir = dm / d;
-    // per-particle angular jitter keeps the rim from reading as a perfect circle
-    float ang = (aRand.w - 0.5) * 1.1;
-    float ca2 = cos(ang), sa2 = sin(ang);
-    dir = vec2(dir.x * ca2 - dir.y * sa2, dir.x * sa2 + dir.y * ca2);
     vec2 tang = vec2(-dir.y, dir.x);
-    ca += (dir * 0.82 + tang * 0.30) * infl * R * tr.z;
+
+    // deflect along the surface (flow around a body) ...
+    ca += (dir * 0.62 + tang * 0.50) * sHit * R;
+    // ... then scatter, so the displaced particles dissolve instead of
+    // condensing into a shell
+    vec2 spray = vec2(aRand.z - 0.5, aRand.w - 0.5);
+    ca += (normalize(spray + 1e-4) * 0.55 + dir * 0.45) * sHit * R;
+    pushDir += dir * sHit;
   }
   uv = ca / vec2(uAspect, 1.0) + 0.5;
 
@@ -79,11 +94,13 @@ void main() {
 
   // --- size / twinkle --------------------------------------------------
   float dx = -0.105 * PI * cos(PI * s) + 0.235 * 2.2 * pow(max(s, 1e-4), 1.2);
-  vec2 dir = normalize(vec2(dx * uAspect, 1.31) + vec2(1e-5, 0.0));
-  vDir = dir;
+  vec2 flowDir = normalize(vec2(dx * uAspect, 1.31) + vec2(1e-5, 0.0));
+  // particles caught by the pointer's field smear slightly along the push
+  vec2 pdir = length(pushDir) > 1e-4 ? normalize(pushDir) : flowDir;
+  vDir = normalize(mix(flowDir, pdir, clamp(hit * 0.55, 0.0, 0.55)));
 
   float big = pow(aRand.z, 3.0);
-  float size = 1.0 + 9.5 * big;
+  float size = (1.0 + 9.5 * big) * (1.0 + 0.9 * hit);
   gl_PointSize = max(1.0, size * uDpr / z);
 
   float tw = 0.5 + 0.5 * sin(uTime * (1.0 + 3.2 * aRand.w) + aRand.w * 47.0);
@@ -96,6 +113,8 @@ void main() {
 
   vAlpha = gate * (0.20 + 0.80 * edge) * (0.45 + 0.55 * tw)
          * (0.45 + 0.55 * core) * (0.55 + 1.7 * head) * 0.95;
+  // thinned out where the flow is being pushed aside
+  vAlpha *= 1.0 - 0.45 * hit;
 
   vec3 cCool = vec3(0.50, 0.73, 1.00);
   vec3 cWhite = vec3(0.88, 0.95, 1.00);
