@@ -1,0 +1,11 @@
+# local render experiments
+shots/
+*.log
+
+# generated
+tools/.chars.txt
+
+# os
+.DS_Store
+Thumbs.db
+desktop.ini

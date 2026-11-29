@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LUMEN 流明 — 让光，成为语言</title>
+<meta name="description" content="LUMEN 流明工作室：以粒子、光与实时计算构筑的空间体验。一个完全在浏览器里实时生成的光场。">
+<meta name="theme-color" content="#04070b">
+<meta property="og:title" content="LUMEN 流明 — 让光，成为语言">
+<meta property="og:description" content="实时生成的光场：十万个粒子，一次深呼吸。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<script>document.documentElement.classList.remove('no-js');document.documentElement.classList.add('js');</script>
+</head>
+<body>
+
+<!-- 开场 --------------------------------------------------------------->
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="loader__mark">LUMEN</div>
+  <div class="loader__bar"><i id="loaderFill"></i></div>
+  <div class="loader__hint" data-i18n="loader.hint">正在点亮光场</div>
+</div>
+
+<canvas id="flow" aria-hidden="true"></canvas>
+
+<!-- 导航 --------------------------------------------------------------->
+<header class="nav" id="nav">
+  <a class="nav__brand" href="#top" aria-label="LUMEN 首页">
+    <span class="nav__logo">LUMEN</span>
+    <span class="nav__cn">流明</span>
+  </a>
+  <nav class="nav__links" aria-label="主导航">
+    <a href="#works" data-i18n="nav.works">作品</a>
+    <a href="#ethos" data-i18n="nav.ethos">理念</a>
+    <a href="#contact" data-i18n="nav.contact">联系</a>
+  </nav>
+  <div class="nav__side">
+    <button class="lang" id="lang" type="button" aria-label="Switch language">
+      <span class="lang__on" data-lang="zh">中</span><span class="lang__sep">/</span><span class="lang__off" data-lang="en">EN</span>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- HERO ------------------------------------------------------------>
+  <section class="hero" id="hero">
+    <div class="hero__grid">
+      <div class="hero__aside">
+        <span class="rule"></span>
+        <span class="hero__tag" data-i18n="hero.tag">实时生成光场</span>
+        <span class="hero__tag hero__tag--dim">REAL-TIME LIGHT FIELD</span>
+      </div>
+
+      <div class="hero__content">
+        <p class="eyebrow" data-i18n="hero.eyebrow">流明工作室 · 第 001 号实验</p>
+        <h1 class="hero__title" data-i18n-html="hero.title">让光，<br>成为语言。</h1>
+        <p class="hero__lede" data-i18n="hero.lede">以粒子、光与时间的实时计算，构筑可以被感知的空间。</p>
+        <div class="hero__actions">
+          <a class="link-arrow" href="#works">
+            <span data-i18n="hero.cta">看看我们做了什么</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero__foot">
+      <div class="mono hero__stats">
+        <span id="statCount">—</span>
+        <span class="dot"></span>
+        <span data-i18n="hero.stats">粒子 · 实时渲染</span>
+        <span class="dot"></span>
+        <span id="statFps">— FPS</span>
+      </div>
+      <a class="scroll-cue" href="#ethos" aria-label="向下滚动">
+        <span data-i18n="hero.scroll">向下探索</span>
+        <span class="scroll-cue__line"><i></i></span>
+      </a>
+    </div>
+
+    <div class="hero__edge" aria-hidden="true">SCROLL TO EXPLORE</div>
+  </section>
+
+  <!-- ETHOS ----------------------------------------------------------->
+  <section class="section ethos" id="ethos">
+    <div class="section__label">
+      <span class="mono">01</span>
+      <span class="mono" data-i18n="ethos.label">理念 / ETHOS</span>
+    </div>
+
+    <div class="ethos__body">
+      <p class="statement reveal" data-i18n-html="ethos.statement">
+        光不是照明的工具，<br>而是空间的语言。<span class="em">我们用代码，<br>让它在屏幕上流动、呼吸、回应。</span>
+      </p>
+
+      <div class="principles">
+        <article class="principle reveal" style="--d:.05s">
+          <span class="mono principle__no">01</span>
+          <h3 data-i18n="ethos.p1.title">实时</h3>
+          <p data-i18n="ethos.p1.body">画面从未被预渲染，也没有两次完全相同的帧。每一秒，六十次重新诞生。</p>
+        </article>
+        <article class="principle reveal" style="--d:.14s">
+          <span class="mono principle__no">02</span>
+          <h3 data-i18n="ethos.p2.title">回应</h3>
+          <p data-i18n="ethos.p2.body">光标、滚动与时间，都是这场光的输入。你动，它才动。</p>
+        </article>
+        <article class="principle reveal" style="--d:.23s">
+          <span class="mono principle__no">03</span>
+          <h3 data-i18n="ethos.p3.title">克制</h3>
+          <p data-i18n="ethos.p3.body">少即是多。我们只留下必要的光，其余的交给黑暗。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORKS ----------------------------------------------------------->
+  <section class="section works" id="works">
+    <div class="section__label">
+      <span class="mono">02</span>
+      <span class="mono" data-i18n="works.label">作品 / SELECTED WORKS</span>
+    </div>
+
+    <div class="works__head reveal">
+      <h2 class="h2" data-i18n-html="works.title">几件<br>会发光的东西。</h2>
+      <p class="works__note" data-i18n="works.note">2019 — 2026 · 装置 / 影像 / 交互</p>
+    </div>
+
+    <div class="works__grid">
+      <a class="card reveal" href="#contact" style="--d:.05s">
+        <div class="card__art card__art--flow" aria-hidden="true"><span class="card__orb"></span><span class="card__streak"></span></div>
+        <div class="card__meta">
+          <span class="mono">001</span>
+          <span class="mono">2026</span>
+        </div>
+        <h3>流光 <em>FLOWFIELD</em></h3>
+        <p data-i18n="works.c1">十万粒子沿同一条河流下，每一次相遇都不重复。</p>
+      </a>
+
+      <a class="card reveal" href="#contact" style="--d:.14s">
+        <div class="card__art card__art--tide" aria-hidden="true"><span class="card__orb"></span><span class="card__streak"></span></div>
+        <div class="card__meta">
+          <span class="mono">002</span>
+          <span class="mono">2025</span>
+        </div>
+        <h3>潮汐 <em>TIDELINE</em></h3>
+        <p data-i18n="works.c2">声音被翻译成光，光又退回成声音的形状。</p>
+      </a>
+
+      <a class="card reveal" href="#contact" style="--d:.23s">
+        <div class="card__art card__art--ember" aria-hidden="true"><span class="card__orb"></span><span class="card__streak"></span></div>
+        <div class="card__meta">
+          <span class="mono">003</span>
+          <span class="mono">2025</span>
+        </div>
+        <h3>余烬 <em>EMBER</em></h3>
+        <p data-i18n="works.c3">一场不会熄灭的火，只在记忆里燃烧。</p>
+      </a>
+    </div>
+  </section>
+
+  <!-- CONTACT --------------------------------------------------------->
+  <section class="section contact" id="contact">
+    <div class="section__label">
+      <span class="mono">03</span>
+      <span class="mono" data-i18n="contact.label">联系 / CONTACT</span>
+    </div>
+
+    <div class="contact__body">
+      <p class="contact__kicker mono reveal" data-i18n="contact.kicker">有一个需要发光的想法？</p>
+      <h2 class="contact__title reveal" data-i18n-html="contact.title">一起，<br>做点发光的东西。</h2>
+      <a class="contact__mail reveal" href="mailto:hello@lumen.studio">hello@lumen.studio</a>
+      <div class="contact__links reveal">
+        <a class="mono" href="#" data-i18n="contact.ig">INSTAGRAM</a>
+        <a class="mono" href="#" data-i18n="contact.bh">BEHANCE</a>
+        <a class="mono" href="https://github.com/I3AYJRC/lumen" target="_blank" rel="noopener" data-i18n="contact.gh">GITHUB</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <span class="mono">© 2026 LUMEN STUDIO</span>
+  <span class="mono footer__mid" data-i18n="footer.note">由 WebGL 在浏览器中实时生成</span>
+  <span class="mono">SHANGHAI / 31.23°N</span>
+</footer>
+
+<noscript><p class="noscript">此页面需要 JavaScript 才能生成光场。请开启后重新载入。</p></noscript>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
