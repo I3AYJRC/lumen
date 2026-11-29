@@ -66,7 +66,7 @@ void main() {
     float ang0 = atan(dm.y, dm.x);
 
     // irregular, breathing obstacle radius
-    float R = 0.125 * (0.82 + 0.32 * tr.z);
+    float R = 0.145 * (0.82 + 0.32 * tr.z);
     R *= 0.74 + 0.42 * aRand.z;
     R *= 1.0 + 0.22 * sin(ang0 * 2.0 + aRand.w * 6.283 + uTime * 0.6);
 
@@ -79,7 +79,7 @@ void main() {
     vec2 tang = vec2(-dir.y, dir.x);
 
     // deflect along the surface (flow around a body) ...
-    ca += (dir * 0.62 + tang * 0.50) * sHit * R;
+    ca += (dir * 0.68 + tang * 0.50) * sHit * R;
     // ... then scatter, so the displaced particles dissolve instead of
     // condensing into a shell
     vec2 spray = vec2(aRand.z - 0.5, aRand.w - 0.5);
