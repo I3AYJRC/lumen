@@ -174,7 +174,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   position: relative;
   font-size: 11px;
   letter-spacing: 0.22em;
-  color: rgba(233, 238, 246, 0.62);
+  color: rgba(233, 238, 246, 0.72);
   transition: color 0.35s var(--ease);
   padding: 6px 0;
 }
@@ -622,13 +622,15 @@ html[lang="en"] .statement { letter-spacing: -0.005em; }
   .hero { padding-top: 84px; }
   /* the stream runs through the middle of a phone screen: sink the copy into a scrim */
   .hero::after {
-    background: linear-gradient(
-      180deg,
-      rgba(4, 7, 11, 0) 16%,
-      rgba(4, 7, 11, 0.35) 40%,
-      rgba(4, 7, 11, 0.84) 62%,
-      rgba(4, 7, 11, 0.96) 100%
-    );
+    background:
+      linear-gradient(180deg, rgba(4, 7, 11, 0.62) 0%, rgba(4, 7, 11, 0) 11%),
+      linear-gradient(
+        180deg,
+        rgba(4, 7, 11, 0) 16%,
+        rgba(4, 7, 11, 0.35) 40%,
+        rgba(4, 7, 11, 0.84) 62%,
+        rgba(4, 7, 11, 0.96) 100%
+      );
   }
   .hero__grid {
     grid-template-columns: 1fr;
